@@ -18,7 +18,7 @@ export function StorefrontChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <Header />
+      <Header showMobileSearch={pathname === '/'} />
       {children}
       <Footer />
       <ProductAdvisorChat />

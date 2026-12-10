@@ -175,7 +175,7 @@ export function MegaMenu() {
   }, [router]);
 
   return (
-    <nav className="sticky top-0 z-[200] overflow-visible border-b border-slate-200 bg-white shadow-[0_8px_20px_-16px_rgba(15,23,42,0.55)]">
+    <nav className="hidden border-b border-slate-200 bg-white shadow-[0_8px_20px_-16px_rgba(15,23,42,0.55)] lg:sticky lg:top-0 lg:z-[200] lg:block lg:overflow-visible">
       <div className="container mx-auto overflow-visible">
         {/*
           Compact Star Tech density. On small screens the row scrolls

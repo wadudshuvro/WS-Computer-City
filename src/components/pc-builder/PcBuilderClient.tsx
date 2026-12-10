@@ -343,7 +343,7 @@ export default function PcBuilderClient() {
           <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
             {SHOW_LIVE_LOGO ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src="/logo.png" alt="LogicBay BD" className="h-8 w-auto" />
+              <img src="/logo.svg" alt="LogicBay BD" width={742} height={245} className="h-8 w-auto select-none" decoding="async" />
             ) : (
               <span className="text-base font-medium text-gray-900">{TEST_LOGO_TEXT}</span>
             )}

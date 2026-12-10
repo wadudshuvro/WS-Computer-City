@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import type { HomeShowcase, ShowcaseProduct } from '@/lib/homeShowcases';
+import { useStaggeredHorizontalScroll } from '@/components/home/useStaggeredHorizontalScroll';
 
 function ProductCard({ product }: { product: ShowcaseProduct }) {
   return (
@@ -26,10 +27,14 @@ function ProductCard({ product }: { product: ShowcaseProduct }) {
   );
 }
 
-function ShowcaseRow({ section }: { section: HomeShowcase }) {
+function ShowcaseRow({ section, sequenceIndex }: { section: HomeShowcase; sequenceIndex: number }) {
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
   const blockClick = useRef(false);
+  const { setDragging: setAutoScrollPausedByDrag } = useStaggeredHorizontalScroll(scroller, {
+    sequenceIndex,
+    enabled: section.products.length > 0,
+  });
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !scroller.current) return;
@@ -44,6 +49,7 @@ function ShowcaseRow({ section }: { section: HomeShowcase }) {
     const delta = event.clientX - start.x;
     if (Math.abs(delta) <= 5) return;
     blockClick.current = true;
+    setAutoScrollPausedByDrag(true);
     node.scrollLeft = start.left - delta;
   };
 
@@ -74,9 +80,11 @@ function ShowcaseRow({ section }: { section: HomeShowcase }) {
             onPointerMove={onPointerMove}
             onPointerUp={() => {
               drag.current = null;
+              setAutoScrollPausedByDrag(false);
             }}
             onPointerCancel={() => {
               drag.current = null;
+              setAutoScrollPausedByDrag(false);
             }}
             onClickCapture={(event) => {
               if (!blockClick.current) return;
@@ -109,8 +117,8 @@ export function HomeShowcases({ sections }: { sections: HomeShowcase[] }) {
   return (
     <div className="bg-[#f3f4f6] py-6">
       <div className="container mx-auto flex flex-col gap-6 px-4">
-        {sections.map((section) => (
-          <ShowcaseRow key={section.id} section={section} />
+        {sections.map((section, index) => (
+          <ShowcaseRow key={section.id} section={section} sequenceIndex={index + 1} />
         ))}
       </div>
     </div>

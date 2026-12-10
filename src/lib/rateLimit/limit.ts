@@ -113,8 +113,28 @@ async function rollback(store: RateStore, taken: { key: string; member: string }
   }
 }
 
+/**
+ * Best-effort client address for rate limiting.
+ *
+ * x-real-ip / cf-connecting-ip are set by the hosting proxy and a browser
+ * cannot forge them. For x-forwarded-for we take the RIGHT-MOST entry: that is
+ * the address appended by the nearest proxy. The left-most entry is whatever
+ * the caller sent, so trusting it lets a bot rotate a fake IP per request.
+ *
+ * If the app is exposed directly (no proxy), none of these headers can be
+ * trusted — put it behind a proxy before launch.
+ */
 export function clientIp(headers: Headers): string {
+  const real = headers.get('x-real-ip')?.trim() || headers.get('cf-connecting-ip')?.trim();
+  if (real) return real;
   const forwarded = headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0]?.trim() || 'unknown';
-  return headers.get('x-real-ip') || 'unknown';
+  if (forwarded) {
+    const parts = forwarded
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const nearest = parts[parts.length - 1];
+    if (nearest) return nearest;
+  }
+  return 'unknown';
 }

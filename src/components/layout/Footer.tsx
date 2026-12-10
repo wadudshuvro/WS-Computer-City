@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SHOW_LIVE_LOGO, TEST_LOGO_TEXT } from '@/lib/brandDisplay';
+import { SiteLogo } from './SiteLogo';
 
 export function Footer() {
   return (
@@ -9,11 +10,7 @@ export function Footer() {
           {/* About */}
           <div>
             {SHOW_LIVE_LOGO ? (
-              <img
-                src="/logo-white.png"
-                alt="LogicBay BD"
-                className="mb-4 h-10 w-auto"
-              />
+              <SiteLogo variant="white" className="mb-4 h-10" />
             ) : (
               <span className="mb-4 block whitespace-nowrap text-base font-medium text-white">
                 {TEST_LOGO_TEXT}

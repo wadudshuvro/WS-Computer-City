@@ -46,7 +46,7 @@ import { ProductDescription } from '@/components/products/ProductDescription';
 import { AddedToCartDialog } from '@/components/cart/AddedToCartDialog';
 import { useCartStore, formatVariantLabel } from '@/store/cartStore';
 
-/** Star Tech�style: Single unit costs this much more than Bundle with PC */
+/** Star Tech–style: Single unit costs this much more than Bundle with PC */
 const PROCESSOR_SINGLE_SURCHARGE_BDT = 500;
 const GPU_SINGLE_SURCHARGE_BDT = 1000;
 
@@ -387,7 +387,7 @@ export default function ProductDetailClient({
     ? GPU_SINGLE_SURCHARGE_BDT
     : PROCESSOR_SINGLE_SURCHARGE_BDT;
 
-  // Stored CMS price = Bundle with PC; Single is +?500 (processor) or +?1000 (GPU)
+  // Stored CMS price = Bundle with PC; Single is +৳500 (processor) or +৳1000 (GPU)
   const bundlePrice = product.price;
   const singlePrice = product.price + singleSurcharge;
   const displayPrice = hasPcBundleVariant
@@ -504,11 +504,11 @@ export default function ProductDetailClient({
                       {relProduct.name}
                     </p>
                     <p className="text-sm font-bold text-blue-600 mt-1">
-                      ? {relProduct.price.toLocaleString()}
+                      ৳ {relProduct.price.toLocaleString()}
                     </p>
                     {relProduct.compareAtPrice && (
                       <p className="text-xs text-gray-500 line-through">
-                        ? {relProduct.compareAtPrice.toLocaleString()}
+                        ৳ {relProduct.compareAtPrice.toLocaleString()}
                       </p>
                     )}
                   </div>
@@ -524,7 +524,7 @@ export default function ProductDetailClient({
               {/* Save Badge */}
               {savings > 0 && (
                 <div className="bg-orange-500 text-white px-4 py-2 text-sm font-medium">
-                  Save : ? {savings.toLocaleString()}
+                  Save : ৳ {savings.toLocaleString()}
                 </div>
               )}
 
@@ -749,11 +749,11 @@ export default function ProductDetailClient({
                       <div className="bg-gray-50 rounded-lg p-4">
                         <span className="text-sm text-gray-500 block mb-1">Discount Price</span>
                         <span className="text-2xl font-bold text-gray-900">
-                          ? {displayPrice.toLocaleString()}
+                          ৳ {displayPrice.toLocaleString()}
                         </span>
                         {product.compareAtPrice && (
                           <span className="text-sm text-gray-500 line-through ml-2">
-                            ? {product.compareAtPrice.toLocaleString()}
+                            ৳ {product.compareAtPrice.toLocaleString()}
                           </span>
                         )}
                         <p className="text-xs text-blue-600 mt-1 cursor-pointer hover:underline">
@@ -763,10 +763,10 @@ export default function ProductDetailClient({
                       <div className="bg-gray-50 rounded-lg p-4">
                         <span className="text-sm text-gray-500 block mb-1">EMI Start From*</span>
                         <span className="text-2xl font-bold text-gray-900">
-                          ? {Math.round(displayPrice / 12).toLocaleString()}
+                          ৳ {Math.round(displayPrice / 12).toLocaleString()}
                         </span>
                         <p className="text-xs text-blue-600 mt-1 cursor-pointer hover:underline">
-                          ?? View Bank EMI Plans
+                          💳 View Bank EMI Plans
                         </p>
                       </div>
                     </div>

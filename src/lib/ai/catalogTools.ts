@@ -73,7 +73,9 @@ export async function searchProducts(args: {
 export async function getProduct(args: {
   slug: string;
 }): Promise<CatalogProductCard | { error: string }> {
-  const slug = args.slug?.trim();
+  // Tool arguments are model-generated from shopper text. Keep the echoed value
+  // short and free of control characters before it goes back into the prompt.
+  const slug = args.slug.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 120);
   if (!slug) {
     return { error: 'slug is required' };
   }

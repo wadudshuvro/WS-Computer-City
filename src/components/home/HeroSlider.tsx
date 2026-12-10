@@ -126,7 +126,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                             key={product.href}
                             href={product.href}
                             tabIndex={active ? 0 : -1}
-                            style={{ transitionDelay: active ? `${150 + i * 120}ms` : '0ms' }}
+                            style={{ transitionDelay: active ? `${120 + i * 220}ms` : '0ms' }}
                             className={`group flex w-[31%] max-w-[200px] flex-col rounded-xl bg-white p-2.5 text-slate-900 shadow-xl ring-1 ring-black/5 transition-all duration-700 hover:-translate-y-2 hover:shadow-2xl ${
                               active ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                             } ${i === 1 ? 'lg:-translate-y-4 lg:hover:-translate-y-6' : ''}`}

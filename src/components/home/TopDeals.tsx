@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { TopDealCard } from '@/components/home/TopDealCard';
 import type { TopDealProduct } from '@/lib/topDealTypes';
+import { useStaggeredHorizontalScroll } from '@/components/home/useStaggeredHorizontalScroll';
 
 export function TopDeals({ products }: { products: TopDealProduct[] }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -13,6 +14,10 @@ export function TopDeals({ products }: { products: TopDealProduct[] }) {
   const [progress, setProgress] = useState(0);
   const [max, setMax] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const { setDragging: setAutoScrollPausedByDrag } = useStaggeredHorizontalScroll(scroller, {
+    sequenceIndex: 0,
+    enabled: products.length > 0,
+  });
 
   const sync = () => {
     const node = scroller.current;
@@ -50,6 +55,7 @@ export function TopDeals({ products }: { products: TopDealProduct[] }) {
     blockClick.current = true;
     if (!dragging) {
       setDragging(true);
+      setAutoScrollPausedByDrag(true);
       node.setPointerCapture(event.pointerId);
     }
     node.scrollLeft = start.left - delta;
@@ -58,6 +64,7 @@ export function TopDeals({ products }: { products: TopDealProduct[] }) {
   const endDrag = () => {
     drag.current = null;
     setDragging(false);
+    setAutoScrollPausedByDrag(false);
   };
 
   if (products.length === 0) return null;

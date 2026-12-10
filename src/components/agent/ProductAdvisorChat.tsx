@@ -40,6 +40,44 @@ const SUGGESTIONS = [
   'What CPUs do you have?',
 ];
 
+const MAX_HISTORY_MESSAGES = 16;
+const MAX_HISTORY_CHARS = 8_000;
+const REQUEST_TIMEOUT_MS = 35_000;
+
+type WireMessage = { role: 'user' | 'assistant'; content: string };
+
+/** Keeps the payload inside the server limits, newest turns first. */
+function buildHistory(all: ChatMessage[]): WireMessage[] {
+  const history: WireMessage[] = all
+    .filter((m) => m.id !== 'welcome')
+    .map((m) => ({ role: m.role, content: m.content }));
+
+  const kept: WireMessage[] = [];
+  let total = 0;
+  for (let i = history.length - 1; i >= 0; i -= 1) {
+    const message = history[i];
+    if (!message) continue;
+    if (kept.length >= MAX_HISTORY_MESSAGES) break;
+    if (kept.length > 0 && total + message.content.length > MAX_HISTORY_CHARS) break;
+    kept.unshift(message);
+    total += message.content.length;
+  }
+  return kept.length ? kept : [{ role: 'user', content: 'Hello' }];
+}
+
+function replyForFailure(status: number, data: unknown): string {
+  if (data && typeof data === 'object') {
+    const reply = (data as { reply?: unknown }).reply;
+    if (typeof reply === 'string' && reply.trim()) return reply;
+  }
+  if (status === 429) return 'Too many questions. Please wait a minute and try again.';
+  if (status === 413) return 'That message is too long. Please shorten it.';
+  if (status === 401) return 'Please sign in to use the product advisor.';
+  if (status === 504) return 'The advisor took too long to reply. Please try again.';
+  if (status >= 500) return 'The advisor is unavailable right now. Please try again.';
+  return 'Something went wrong. Please try again.';
+}
+
 export function ProductAdvisorChat() {
   const titleId = useId();
   const [open, setOpen] = useState(false);
@@ -77,43 +115,53 @@ export function ProductAdvisorChat() {
     setLoading(true);
 
     try {
-      const payload = nextMessages
-        .filter((m) => m.id !== 'welcome')
-        .map((m) => ({ role: m.role, content: m.content }));
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-      const res = await fetch('/api/agent/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: payload.length ? payload : [{ role: 'user', content }],
-        }),
-      });
+      try {
+        const res = await fetch('/api/agent/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: buildHistory(nextMessages) }),
+          signal: controller.signal,
+        });
 
-      const data = (await res.json()) as {
-        reply?: string;
-        products?: ProductCard[];
-        error?: string;
-      };
+        const data = (await res.json().catch(() => null)) as {
+          reply?: string;
+          products?: ProductCard[];
+        } | null;
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          content: data.reply || data.error || 'No response from advisor.',
-        },
-      ]);
+        const reply = res.ok
+          ? typeof data?.reply === 'string' && data.reply.trim()
+            ? data.reply
+            : 'No response from advisor.'
+          : replyForFailure(res.status, data);
 
-      if (Array.isArray(data.products) && data.products.length > 0) {
-        setProducts(data.products);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            role: 'assistant',
+            content: reply,
+          },
+        ]);
+
+        if (res.ok && data && Array.isArray(data.products) && data.products.length > 0) {
+          setProducts(data.products);
+        }
+      } finally {
+        window.clearTimeout(timer);
       }
-    } catch {
+    } catch (error) {
+      const timedOut = error instanceof DOMException && error.name === 'AbortError';
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          content: 'Network error — could not reach the advisor. Try again.',
+          content: timedOut
+            ? 'The advisor took too long to reply. Please try again.'
+            : 'Network error — could not reach the advisor. Try again.',
         },
       ]);
     } finally {
@@ -235,6 +283,7 @@ export function ProductAdvisorChat() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about products…"
+              maxLength={2000}
               disabled={loading}
               className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             />

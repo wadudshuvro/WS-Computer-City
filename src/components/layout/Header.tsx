@@ -5,20 +5,22 @@ import { SHOW_LIVE_LOGO, TEST_LOGO_TEXT } from '@/lib/brandDisplay';
 import { MegaMenu } from './MegaMenu';
 import { HeaderCartButton } from './HeaderCartButton';
 import { HeaderSearch } from './HeaderSearch';
+import { MobileMenuDrawer } from './MobileMenuDrawer';
+import { SiteLogo } from './SiteLogo';
 
-export function Header() {
+export function Header({ showMobileSearch = false }: { showMobileSearch?: boolean }) {
   return (
     <>
-    <header className="relative z-[210] overflow-visible bg-sidebar text-sidebar-foreground">
+    {/* Pinned on mobile/tablet: logo stays put while the page scrolls. */}
+    <header className="sticky top-0 z-[210] overflow-visible bg-sidebar text-sidebar-foreground lg:static">
       <div className="container mx-auto px-4">
-        <div className="flex h-[72px] items-center gap-3 lg:gap-8">
-          <Link href="/" className="shrink-0">
+        <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-2 lg:flex lg:h-[72px] lg:gap-8">
+          {/* Balances the actions on the right so the logo sits centered. */}
+          <MobileMenuDrawer />
+
+          <Link href="/" className="shrink-0 justify-self-center lg:justify-self-auto">
             {SHOW_LIVE_LOGO ? (
-              <img
-                src="/logo-white.png"
-                alt="LogicBay BD"
-                className="h-8 w-auto sm:h-10 lg:h-[44px]"
-              />
+              <SiteLogo variant="white" priority className="h-9 sm:h-10 lg:h-[44px]" />
             ) : (
               <span className="whitespace-nowrap text-base font-medium text-white">
                 {TEST_LOGO_TEXT}
@@ -26,7 +28,9 @@ export function Header() {
             )}
           </Link>
 
-          <HeaderSearch />
+          <div className="hidden min-w-0 flex-1 lg:flex">
+            <HeaderSearch />
+          </div>
 
           <nav className="hidden shrink-0 items-center gap-5 lg:flex">
             <Link
@@ -65,7 +69,7 @@ export function Header() {
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1 lg:hidden">
+          <div className="flex shrink-0 items-center gap-1 justify-self-end lg:hidden">
             <HeaderCartButton />
             <Button
               variant="ghost"
@@ -82,6 +86,16 @@ export function Header() {
       </div>
 
     </header>
+
+    {/* Home only: search sits under the logo bar and scrolls away on its own. */}
+    {showMobileSearch && (
+      <div className="bg-sidebar px-4 pb-3 lg:hidden">
+        <div className="container mx-auto">
+          <HeaderSearch />
+        </div>
+      </div>
+    )}
+
     <MegaMenu />
     </>
   );
