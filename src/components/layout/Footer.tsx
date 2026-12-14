@@ -77,11 +77,6 @@ export function Footer() {
 
         <div className="border-t border-gray-700 mt-8 pt-8 text-center text-sm">
           <p>&copy; 2026 LogicBay BD. All rights reserved.</p>
-          <p className="mt-2">
-            <Link href="/admin/login" className="text-blue-400 hover:text-blue-300 transition-colors">
-              Admin Login
-            </Link>
-          </p>
         </div>
       </div>
     </footer>

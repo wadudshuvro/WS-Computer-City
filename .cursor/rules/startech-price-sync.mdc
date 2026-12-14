@@ -12,7 +12,7 @@ Selling prices stay aligned with each product’s saved Star Tech URL. The job d
 - Each linked product has `sourceUrl` (example: `https://www.startech.com.bd/{slug}`). Empty URL means “do not sync.”
 - `npm run prices:sync` opens that exact URL, reads the selling price and stock only, and writes them on the existing `Product` row.
 - Same price: leave it. Change of 15% or less: update. Larger jump: do not publish; set `priceSyncStatus` to flagged. Missing page or no price: do not change the price.
-- Default rule is `MATCH` (our price = Star Tech price). `MINUS_FIXED` and `MINUS_PERCENT` are per product.
+- Shop default is **`PLUS_FIXED` ৳100** (our price = Star Tech price + 100). Also available: `MATCH`, `MINUS_FIXED`, `MINUS_PERCENT` (per product).
 - One product failure must not stop the run. Wait 1.5 seconds between requests. No parallel flood, proxy, or browser automation.
 
 ## Commands
@@ -20,11 +20,46 @@ Selling prices stay aligned with each product’s saved Star Tech URL. The job d
 ```bash
 npm run prices:sync -- --dry-run --limit 3
 npm run prices:sync
+npx tsx scripts/set-plus-fixed-100.ts
 ```
 
 `npm run prices:link` is one-time. It fills empty `sourceUrl` from the slug only. Do not match products by name.
 
-Flagged rows: Admin → Products, Price sync strip, and the product edit page. Schedule on this PC with Task Scheduler at 02:00 (`npx tsx scripts/sync-startech-prices.ts` in the project folder). The database is local, so the PC must be on.
+Flagged rows: Admin → Products, Price sync strip, and the product edit page.
+
+On PowerShell, `npm run prices:sync -- --dry-run --limit 3` does **not** pass those flags. Call the script directly: `npx tsx scripts/sync-startech-prices.ts`.
+
+## When the user asks to update all PDP prices
+
+They will ask about once a week, in words like:
+
+- “update all the price of all the pdps”
+- “update all product prices”
+- “make sure the prices are updated properly on the site”
+
+That is this job, started now. It is separate from the Monday 02:00 task.
+
+1. If a full sync is already running, do not start a second one. Say which product name it has reached.
+2. Otherwise start the live sync and leave it running until the summary line:
+
+```bash
+npx tsx scripts/sync-startech-prices.ts
+```
+
+3. Our price = that product’s current Star Tech selling price + ৳100. Write `price`, `sourcePrice`, and stock only. One missing page must not stop the run.
+4. Products run in name order and the full catalog takes a few hours. If the user is looking at a product page the job has not reached, update that product immediately from its saved `sourceUrl`, then let the full job continue.
+5. Confirm on the storefront, not only in the database. Open that product page and hard-refresh. The price on the page must be the Star Tech price + ৳100. Do not say the update is finished until a product page shows the new price.
+6. Report updated, unchanged, flagged, and failed counts. A source move over 15% stays flagged and keeps the old selling price.
+
+## Monday schedule (this PC)
+
+Database is local — the PC must be on. Register once:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\schedule-monday-price-sync.ps1
+```
+
+Runs every Monday at 02:00: `npx tsx scripts/sync-startech-prices.ts` in the project folder.
 
 ## Do not
 

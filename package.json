@@ -49,7 +49,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "test": "vitest",
     "prices:sync": "tsx scripts/sync-startech-prices.ts",
-    "prices:link": "tsx scripts/link-startech-source-urls.ts"
+    "prices:link": "tsx scripts/link-startech-source-urls.ts",
+    "prices:set-plus-100": "tsx scripts/set-plus-fixed-100.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

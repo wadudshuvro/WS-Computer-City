@@ -182,7 +182,7 @@ model Product {
   sourceUrl        String?
   /// Last Star Tech selling price read, in whole taka, before the price rule.
   sourcePrice      Int?
-  priceRule        PriceRule    @default(MATCH)
+  priceRule        PriceRule    @default(PLUS_FIXED)
   priceRuleValue   Decimal?     @db.Decimal(10, 2)
   priceSyncStatus  PriceSyncStatus @default(IDLE)
   priceFlagReason  String?
@@ -220,6 +220,7 @@ model Product {
 
 enum PriceRule {
   MATCH
+  PLUS_FIXED
   MINUS_FIXED
   MINUS_PERCENT
 }

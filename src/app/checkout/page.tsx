@@ -18,6 +18,7 @@ import {
   DeliveryMethodId,
   getDeliveryFee,
 } from '@/lib/cart/delivery';
+import { sendCheckoutOrderEmail } from '@/lib/launch/web3formsOrder';
 
 interface FormErrors {
   firstName?: string;
@@ -123,8 +124,37 @@ export default function CheckoutPage() {
         return;
       }
 
+      const orderNumber = data.data.orderNumber as string;
+      const orderedItems = items.map((item) => ({
+        name: item.name,
+        variantLabel: item.variantLabel,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        lineTotal: item.unitPrice * item.quantity,
+      }));
+      try {
+        await sendCheckoutOrderEmail({
+          orderNumber,
+          firstName: firstName.trim(),
+          lastName: lastName.trim() || undefined,
+          email: email.trim(),
+          mobile: mobile.trim(),
+          address: address.trim(),
+          upazila: upazila.trim() || undefined,
+          district,
+          deliveryLabel: selectedDeliveryLabel,
+          comment: comment.trim() || undefined,
+          items: orderedItems,
+          subtotal,
+          deliveryFee,
+          total,
+        });
+      } catch {
+        // The order is already saved. A mail problem must not block checkout.
+      }
+
       clearCart();
-      router.push(`/checkout/success?order=${encodeURIComponent(data.data.orderNumber)}`);
+      router.push(`/checkout/success?order=${encodeURIComponent(orderNumber)}`);
     } catch {
       setErrors({ form: 'Network error. Please try again.' });
     } finally {

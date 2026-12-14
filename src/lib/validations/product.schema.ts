@@ -84,7 +84,7 @@ const baseProductSchema = z.object({
     .optional()
     .nullable()
     .or(z.literal('')),
-  priceRule: z.enum(['MATCH', 'MINUS_FIXED', 'MINUS_PERCENT']).optional(),
+  priceRule: z.enum(['MATCH', 'PLUS_FIXED', 'MINUS_FIXED', 'MINUS_PERCENT']).optional(),
   priceRuleValue: z.number().nonnegative().optional().nullable(),
 
   // Nested

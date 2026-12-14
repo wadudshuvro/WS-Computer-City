@@ -98,8 +98,8 @@ export default function ProductEntryForm({ defaultCategorySlug }: ProductEntryFo
     isFeatured: false,
     isActive: true,
     sourceUrl: '',
-    priceRule: 'MATCH',
-    priceRuleValue: '',
+    priceRule: 'PLUS_FIXED',
+    priceRuleValue: '100',
   });
 
   const [images, setImages] = useState<ProductImage[]>([]);
@@ -1056,6 +1056,7 @@ export default function ProductEntryForm({ defaultCategorySlug }: ProductEntryFo
               className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-green-500 focus:border-green-500"
             >
               <option value="MATCH">Match source price</option>
+              <option value="PLUS_FIXED">Plus a fixed amount (e.g. +৳100)</option>
               <option value="MINUS_FIXED">Minus a fixed amount</option>
               <option value="MINUS_PERCENT">Minus a percent</option>
             </select>
@@ -1068,6 +1069,7 @@ export default function ProductEntryForm({ defaultCategorySlug }: ProductEntryFo
               name="priceRuleValue"
               value={formData.priceRuleValue}
               onChange={handleInputChange}
+              placeholder={formData.priceRule === 'MINUS_PERCENT' ? 'Percent' : 'Taka'}
               className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-green-500 focus:border-green-500"
               min="0"
               step="0.01"

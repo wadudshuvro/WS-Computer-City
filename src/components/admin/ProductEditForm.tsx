@@ -74,7 +74,7 @@ interface Product {
   isFeatured: boolean;
   isActive: boolean;
   sourceUrl?: string | null;
-  priceRule?: 'MATCH' | 'MINUS_FIXED' | 'MINUS_PERCENT';
+  priceRule?: 'MATCH' | 'PLUS_FIXED' | 'MINUS_FIXED' | 'MINUS_PERCENT';
   priceRuleValue?: number | string | null;
   priceSyncStatus?: string;
   priceFlagReason?: string | null;
@@ -159,8 +159,13 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
     isFeatured: product.isFeatured,
     isActive: product.isActive,
     sourceUrl: product.sourceUrl || '',
-    priceRule: product.priceRule || 'MATCH',
-    priceRuleValue: product.priceRuleValue != null ? String(product.priceRuleValue) : '',
+    priceRule: product.priceRule || 'PLUS_FIXED',
+    priceRuleValue:
+      product.priceRuleValue != null
+        ? String(product.priceRuleValue)
+        : product.priceRule === 'PLUS_FIXED' || !product.priceRule
+          ? '100'
+          : '',
   });
 
   // Initialize images from product
@@ -967,6 +972,7 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
               className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-green-500 focus:border-green-500"
             >
               <option value="MATCH">Match source price</option>
+              <option value="PLUS_FIXED">Plus a fixed amount (e.g. +৳100)</option>
               <option value="MINUS_FIXED">Minus a fixed amount</option>
               <option value="MINUS_PERCENT">Minus a percent</option>
             </select>

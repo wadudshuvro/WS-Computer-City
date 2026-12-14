@@ -48,6 +48,10 @@ describe('applyPriceRule', () => {
     expect(sellingPrice(10000, 'MATCH', null)).toBe(10000);
   });
 
+  it('adds a fixed taka amount', () => {
+    expect(sellingPrice(10000, 'PLUS_FIXED', 100)).toBe(10100);
+  });
+
   it('subtracts a fixed taka amount', () => {
     expect(sellingPrice(10000, 'MINUS_FIXED', 300)).toBe(9700);
   });
